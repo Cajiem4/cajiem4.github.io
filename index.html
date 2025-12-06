@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forgive Me?</title>
+    <style>
+      :root{
+        --violet-900:#2a0f4a;
+        --violet-800:#3a156b;
+        --violet-700:#5b21b6;
+        --violet-600:#7c3aed;
+        --violet-500:#8b5cf6;
+        --pink-500:#ec4899;
+        --rose-300:#fda4af;
+        --rose-200:#fecdd3;
+        --rose-100:#ffe4e6;
+        --paper:#ffe6f1; /* light pink paper */
+        --ink:#2a1236;
+        --text:#f7f4ff;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+        color: var(--text);
+        overflow: hidden;
+        background:
+          radial-gradient(1200px 800px at 20% 10%, rgba(236,72,153,.20), transparent 60%),
+          radial-gradient(900px 700px at 80% 20%, rgba(139,92,246,.25), transparent 60%),
+          radial-gradient(1000px 900px at 50% 90%, rgba(251,113,133,.16), transparent 60%),
+          linear-gradient(135deg, var(--violet-900), var(--violet-700));
+      }
+
+      /* hearts background */
+      .hearts {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .heart {
+        position: absolute;
+        bottom: -80px;
+        opacity: 0.9;
+        filter: drop-shadow(0 10px 20px rgba(0,0,0,.25));
+        animation: floatUp linear forwards;
+        will-change: transform, opacity;
+      }
+      @keyframes floatUp {
+        0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; }
+        10%  { opacity: .95; }
+        90%  { opacity: .85; }
+        100% { transform: translateY(-120vh) rotate(18deg) scale(1.05); opacity: 0; }
+      }
+
+      .wrap {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(740px, 92vw);
+        padding: 34px 22px 30px;
+        border-radius: 28px;
+        background: rgba(15, 6, 33, .35);
+        border: 1px solid rgba(255,255,255,.14);
+        backdrop-filter: blur(14px);
+        box-shadow:
+          0 30px 80px rgba(0,0,0,.35),
+          0 0 0 1px rgba(255,255,255,.06) inset;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .spark {
+        position: absolute;
+        inset: -2px;
+        border-radius: 30px;
+        pointer-events: none;
+        background:
+          radial-gradient(6px 6px at 15% 25%, rgba(255,255,255,.25), transparent 60%),
+          radial-gradient(8px 8px at 80% 20%, rgba(255,255,255,.18), transparent 60%),
+          radial-gradient(10px 10px at 65% 75%, rgba(255,255,255,.16), transparent 60%);
+        mix-blend-mode: screen;
+        opacity: .8;
+      }
+
+      h1 {
+        margin: 6px 0 10px;
+        font-size: clamp(28px, 4vw, 44px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+
+      .question {
+        margin: 0 auto 22px;
+        font-weight: 800;
+        font-size: clamp(18px, 2.2vw, 22px);
+        opacity: .96;
+      }
+
+      .btnRow {
+        margin-top: 10px;
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: 0;
+        cursor: pointer;
+        padding: 18px 30px;
+        min-width: 170px;
+        border-radius: 22px;
+        font-weight: 900;
+        font-size: 20px;
+        letter-spacing: .2px;
+        color: white;
+        transition: transform .18s ease, filter .18s ease, opacity .18s ease;
+        user-select: none;
+        will-change: transform;
+      }
+      .btn:active { transform: translateY(1px) scale(.99); }
+
+      .btnYes {
+        background: linear-gradient(135deg, var(--violet-600), var(--pink-500));
+        box-shadow: 0 18px 45px rgba(124,58,237,.28);
+      }
+      .btnYes:hover { filter: brightness(1.06); }
+
+      .btnNo {
+        background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+        border: 1px solid rgba(255,255,255,.14);
+        box-shadow: 0 18px 45px rgba(0,0,0,.25);
+      }
+      .btnNo:hover { filter: brightness(1.06); }
+
+      /* --- Message Paper (hidden until YES) --- */
+      .paperWrap{
+        margin: 18px auto 0;
+        width: min(560px, 95%);
+        display: none;              /* hidden first */
+        opacity: 0;
+        transform: translateY(12px) scale(.96);
+      }
+      .paperWrap.show{
+        display: block;
+        animation: popIn .65s cubic-bezier(.18,.9,.2,1) forwards;
+      }
+
+      @keyframes popIn{
+        0%   { opacity: 0; transform: translateY(14px) scale(.94); filter: blur(3px); }
+        60%  { opacity: 1; transform: translateY(-2px) scale(1.02); filter: blur(0px); }
+        100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+      }
+
+      .paper{
+        background: linear-gradient(180deg, var(--paper), #fff);
+        color: var(--ink);
+        border-radius: 20px;
+        border: 1px solid rgba(0,0,0,.08);
+        box-shadow: 0 22px 55px rgba(0,0,0,.28);
+        padding: 18px 18px 16px;
+        text-align: left;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* subtle hearts on paper */
+      .paper::before{
+        content:"";
+        position:absolute;
+        inset:0;
+        background:
+          radial-gradient(10px 10px at 12% 20%, rgba(236,72,153,.12), transparent 55%),
+          radial-gradient(12px 12px at 84% 18%, rgba(124,58,237,.10), transparent 55%),
+          radial-gradient(10px 10px at 74% 72%, rgba(251,113,133,.11), transparent 55%),
+          radial-gradient(9px 9px at 18% 78%, rgba(139,92,246,.10), transparent 55%);
+        pointer-events:none;
+      }
+
+      .paperTitle{
+        font-weight: 1000;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+        margin-bottom: 10px;
+      }
+      .paperMsg{
+        font-size: 15.5px;
+        line-height: 1.55;
+        opacity: .95;
+        white-space: pre-line;
+      }
+      .paperSig{
+        margin-top: 14px;
+        font-weight: 900;
+        opacity: .9;
+      }
+
+      /* Hide question/buttons when message shows */
+      .card.messageMode .questionRow{
+        opacity: 0;
+        transform: translateY(-8px);
+        pointer-events: none;
+        height: 0;
+        overflow: hidden;
+        margin: 0;
+        transition: opacity .25s ease, transform .25s ease, height .25s ease;
+      }
+      .questionRow{
+        transition: opacity .25s ease, transform .25s ease;
+      }
+
+      @media (max-width: 420px){
+        .btn{ min-width: 150px; padding: 16px 22px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="hearts" id="hearts"></div>
+
+    <main class="wrap">
+      <section class="card" id="card" aria-label="Forgive Me Card">
+        <div class="spark"></div>
+
+        <div class="questionRow" id="questionRow">
+          <h1>Hi Sah, Love, Sinta</h1>
+          <p class="question">Are you ready to forgive me?</p>
+
+          <div class="btnRow">
+            <button id="yesBtn" class="btn btnYes" type="button">Yes</button>
+            <button id="noBtn" class="btn btnNo" type="button">No</button>
+          </div>
+        </div>
+
+        <!-- Light pink paper message -->
+        <div class="paperWrap" id="paperWrap" aria-hidden="true">
+          <div class="paper" role="note" aria-label="Message">
+            <div class="paperTitle">Sah kooo</div>
+            <div class="paperMsg" id="paperMsg">
+              Sah, I’m really sorry sa mga nasabi ko sa notes mo. I know I sounded harsh and ang unfair ko, and I hate that I hurt you. I’ve been thinking about it and I realized I reacted out of jealousy and insecurity.Nagselos ako kasi akala ko may pinapatamaan ka, and instead of asking you calmly, nag-assume ako and naging defensive. 
+            
+              I know that wasn’t right. You didn’t deserve that tone, I just want to make sure kanina (sana wala talaga huhu). I’m not saying this to excuse what I did pero I want to be honest about why it happened so I can change it. I want to handle things better next time. I’ll communicate properly, ask questions, and control my emotions. Ayokong maulit yung ganun, and ayokong masaktan ka because of my reactions.
+
+              Sorry talaga for making you feel disrespected, unheard, or stressed because of me.If you’re willing, can we talk when you’re ready? Just Reply "I love you, sah" sa messenger hehe.
+            </div>
+            <div class="paperSig" id="paperSig">— from sah mo</div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <script>
+      // --- Hearts background ---
+      const heartsWrap = document.getElementById("hearts");
+      const HEARTS = ["💜", "💖", "💗", "💘", "💞", "❤️"];
+
+      function spawnHeart() {
+        const el = document.createElement("div");
+        el.className = "heart";
+        el.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+
+        const left = Math.random() * 100;
+        const size = 14 + Math.random() * 26;
+        const duration = 4.5 + Math.random() * 4.5;
+
+        el.style.left = left + "vw";
+        el.style.fontSize = size + "px";
+        el.style.animationDuration = duration + "s";
+        el.style.animationDelay = (Math.random() * 0.3) + "s";
+
+        const drift = (Math.random() * 60 - 30);
+        el.style.transform = `translateX(${drift}px)`;
+
+        heartsWrap.appendChild(el);
+        setTimeout(() => el.remove(), (duration + 1) * 1000);
+      }
+      for (let i = 0; i < 10; i++) setTimeout(spawnHeart, i * 120);
+      setInterval(spawnHeart, 260);
+
+      // --- Button logic (No shrinks, Yes grows) ---
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const paperWrap = document.getElementById("paperWrap");
+      const card = document.getElementById("card");
+
+      let noClicks = 0;
+      const maxNoClicks = 4;
+
+      let yesScale = 1;
+      let noScale = 1;
+
+      function applyScales() {
+        yesBtn.style.transform = `scale(${yesScale})`;
+        noBtn.style.transform = `scale(${noScale})`;
+      }
+      applyScales();
+
+      noBtn.addEventListener("click", () => {
+        if (noClicks >= maxNoClicks) return;
+
+        noClicks += 1;
+
+        yesScale = Math.min(2.35, yesScale + 0.20);
+        noScale = Math.max(0.30, noScale - 0.18);
+
+        applyScales();
+
+        if (noClicks >= maxNoClicks) {
+          noBtn.style.opacity = "0";
+          noBtn.style.pointerEvents = "none";
+          setTimeout(() => { noBtn.style.display = "none"; }, 220);
+        }
+      });
+
+      // --- YES shows the pink message paper with animation ---
+      yesBtn.addEventListener("click", () => {
+        if (paperWrap.classList.contains("show")) return;
+
+        yesBtn.disabled = true;
+        noBtn.disabled = true;
+
+        card.classList.add("messageMode");
+
+        paperWrap.classList.add("show");
+        paperWrap.setAttribute("aria-hidden", "false");
+      });
+
+      // OPTIONAL: edit your message here instead of HTML:
+      // document.getElementById("paperMsg").textContent = "Your message...";
+      // document.getElementById("paperSig").textContent = "— Your name";
+    </script>
+  </body>
+</html>
